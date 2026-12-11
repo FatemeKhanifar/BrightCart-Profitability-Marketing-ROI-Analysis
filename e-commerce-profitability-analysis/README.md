@@ -1,10 +1,10 @@
 # BrightCart — E-Commerce Profitability Analysis
 
-An end-to-end analytics project that calculates true profitability for an e-commerce brand — by product category, sales channel, and marketing platform — after accounting for shipping, returns, platform fees, and marketing spend. Built with **T-SQL (SQL Server)** for data modeling and **Power BI** for reporting.
+An end-to-end analytics project that reports order profitability by product category and sales channel, and measures marketing efficiency separately by platform. Built with **T-SQL (SQL Server)** for data modeling and **Power BI** for reporting.
 
 ## Business Scenario
 
-Acting as a financial analyst for an e-commerce brand ("BrightCart"), the goal was to move beyond simple gross revenue and answer:
+This portfolio case study asks three questions about an e-commerce business:
 
 - Which product categories and sales channels are actually profitable, once real costs are factored in?
 - How efficient is marketing spend, by platform (ROAS, CPC, CPA)?
@@ -22,10 +22,10 @@ Acting as a financial analyst for an e-commerce brand ("BrightCart"), the goal w
 
 A star schema was built in SQL Server:
 
-- **Fact tables:** `fact_orders` (daily grain), `fact_marketing_spend` (monthly grain)
+- **Fact tables:** `fact_orders` (one row per order, linked to a daily date dimension), `fact_marketing_spend` (one row per platform and month)
 - **Dimension tables:** `dim_category`, `dim_channel`, `dim_date`, `dim_month`, `dim_platform`
 
-`fact_marketing_spend` is deliberately joined through its own `dim_month` (not `dim_date`), because it's reported at monthly grain while orders are daily — joining a monthly fact directly to a daily dimension on a shared "year-month" column would fan out every SUM() across all days in that month.
+`fact_marketing_spend` is deliberately joined through its own `dim_month` (not `dim_date`), because it has monthly grain while the orders are at order grain — joining a monthly fact directly to a daily dimension on a shared "year-month" column would fan out every SUM() across all days in that month.
 
 Four reporting views wrap the model for BI consumption:
 
@@ -34,7 +34,7 @@ Four reporting views wrap the model for BI consumption:
 - `vw_marketing_roi`
 - `vw_monthly_profit_vs_marketing`
 
-See [`dw_schema.sql`](./dw_schema.sql) for table/dimension creation and [`dw_views.sql`](./dw_views.sql) for the reporting views.
+See [`dw_schema.sql`](./sql/dw_schema.sql) for table/dimension creation and [`dw_views.sql`](./sql/dw_views.sql) for the reporting views.
 
 ## Dashboard
 
@@ -42,7 +42,7 @@ Built in Power BI Desktop, two pages:
 
 **Overview** — 4 KPI cards (Total Profit, Total Revenue, Overall Profit Margin %, Total Marketing Spend), Profit by Category, Profit by Channel
 
-**Marketing ROI & Monthly Trend** — Overall ROAS card, ROAS by Platform, monthly Order Profit vs. Marketing Spend trend line
+**Marketing & Trend** — Overall ROAS card, ROAS by Platform, monthly Order Profit vs. Marketing Spend trend line
 
 Key DAX measures (in a dedicated `_Measures` table):
 
@@ -58,15 +58,25 @@ Overall ROAS = DIVIDE(SUM(vw_marketing_roi[revenue_attributed]), SUM(vw_marketin
 
 - **Website** and **Mobile App** are by far the most profitable channels; Marketplace and Social Commerce trail well behind.
 - **Electronics** leads category profit in absolute dollars, though not necessarily the highest margin — see the dashboard for the margin-vs-volume trade-off across categories.
-- Marketing efficiency (ROAS) varies meaningfully by platform — see the Marketing ROI page for the platform ranking.
+- Marketing efficiency (ROAS) varies meaningfully by platform — see the Marketing & Trend page for the platform ranking.
 
 ## Methodology Notes & Limitations
 
-- **Marketing spend could not be reconciled to order-level profit.** `marketing_spend.xlsx` reports company-wide totals (~$492K) roughly 2x the total revenue captured in `orders.xlsx` (~$236K), even excluding partial months. This means marketing cost is analyzed on its own (platform-to-platform ROAS/CPC/CPA comparisons) rather than blended into the per-order profit figure — treating the two as directly reconcilable would have produced a misleading blended number.
+- **Marketing spend could not be reconciled to order-level profit.** `marketing_spend.xlsx` reports platform spend of 503,506.14 compared with gross order revenue of 277,969.13 in the bundled workbooks. A shared order-to-marketing attribution key is absent. This means marketing cost is analyzed on its own (platform-to-platform ROAS/CPC/CPA comparisons) rather than blended into the per-order profit figure — treating the two as directly reconcilable would have produced a misleading blended number.
 - **Partial-month data at both ends of the date range:** January 2024 has only 2 orders, and January 2026 has only 3 orders with no matching marketing spend row — both look like the dataset simply starts/cuts off mid-month. These months are included as-is; be cautious reading too much into single-month spikes at either edge of the monthly trend chart.
 - **`products.xlsx` is unused** — no shared key with `orders.xlsx`, so product/SKU-level detail isn't reflected in this model.
 - **`region` and `payment_method`** (present in the raw `orders.xlsx`) were not carried into the star schema — out of scope for the current set of views.
 
+## Reproduce the report
+
+1. In a disposable SQL Server database, import `data/orders.xlsx` and `data/marketing_spend.xlsx` into `dbo.Orders` and `dbo.Marketing_Spend`. Match column names to the schema script. Import the month as YYYY-MM text, order dates as dates, and monetary fields as numeric values.
+2. Run [the schema script](./sql/dw_schema.sql) and then [the reporting views](./sql/dw_views.sql) in SSMS. The scripts drop and rebuild their reporting tables and views. Keep the input tables separate.
+3. Check that the fact tables contain 2,000 orders and 144 month-platform rows. The supplied workbooks have unique keys at both grains.
+4. Open [the Power BI report](./Power_BI/BrightCart_Profitability_Dashboard.pbix) in Power BI Desktop. To refresh, configure the SQL Server and database for the four views in Data Source Settings.
+
+The workbooks and the PBIX layout were inspected during the documentation review. The PBIX contains two report pages. A live SQL Server re-run and Power BI refresh still need verification. The dataset provenance is undocumented in this repository. Treat the results as a portfolio case study.
+
 ## Tools
 
 SQL Server / SSMS · T-SQL · Power BI Desktop · DAX
+
