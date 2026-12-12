@@ -85,6 +85,14 @@ python -m pip install -r tests/requirements.txt
 python tests/verify_warehouse.py --server '.\SQLEXPRESS'
 ~~~
 
+### Power BI Desktop captures
+
+The two pages below were captured from the published report in standard Power BI Desktop. The original PBIX remains compatible with its Report Server Desktop edition.
+
+![BrightCart Overview with revenue, profit, spend, and category and channel charts](docs/screenshots/overview.jpg)
+
+![Marketing and Trend with platform ROAS and monthly order profit and spend](docs/screenshots/marketing-and-trend.jpg)
+
 ## Power BI verification
 
 The existing Power BI Desktop report refreshed successfully against its local SQL Server data source. The refreshed model returned revenue of 277,969.13, order profit of 56,333.83, and marketing spend of 503,506.14. Margin (20.2662%) and ROAS (16.1798×) also matched ratios independently calculated from workbook totals.
