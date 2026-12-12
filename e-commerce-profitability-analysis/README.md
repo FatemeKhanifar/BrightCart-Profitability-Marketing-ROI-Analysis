@@ -74,7 +74,20 @@ Overall ROAS = DIVIDE(SUM(vw_marketing_roi[revenue_attributed]), SUM(vw_marketin
 3. Check that the fact tables contain 2,000 orders and 144 month-platform rows. The supplied workbooks have unique keys at both grains.
 4. Open [the Power BI report](./Power_BI/BrightCart_Profitability_Dashboard.pbix) in Power BI Desktop. To refresh, configure the SQL Server and database for the four views in Data Source Settings.
 
-The workbooks and the PBIX layout were inspected during the documentation review. The PBIX contains two report pages. A live SQL Server re-run and Power BI refresh still need verification. The dataset provenance is undocumented in this repository. Treat the results as a portfolio case study.
+## SQL Server verification
+
+A SQL Server 2025 rebuild reconciled 2,000 orders and 144 month-platform records. Gross order revenue was 277,969.13, order profit was 56,333.83, and platform spend was 503,506.14. Workbook aggregates matched the reporting views across eight categories, four channels, six platforms, and 25 order months.
+
+Install Python 3.10+, ODBC Driver 18 for SQL Server and the dependencies below. Run the verifier from this project directory with Windows authentication and permission to create a database on a local development instance. It creates a uniquely named database and removes it when verification finishes.
+
+~~~powershell
+python -m pip install -r tests/requirements.txt
+python tests/verify_warehouse.py --server '.\SQLEXPRESS'
+~~~
+
+The workbook origin and redistribution terms remain undocumented. The SQL results are verified against the bundled workbooks. A live Power BI refresh and DAX reconciliation remain pending.
+
+The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification and the [Persian interview guide](docs/INTERVIEW_GUIDE_FA.md) were developed with AI assistance.
 
 ## Tools
 
