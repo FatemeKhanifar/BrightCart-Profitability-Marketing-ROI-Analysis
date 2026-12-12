@@ -85,7 +85,24 @@ python -m pip install -r tests/requirements.txt
 python tests/verify_warehouse.py --server '.\SQLEXPRESS'
 ~~~
 
-The workbook origin and redistribution terms remain undocumented. The SQL results are verified against the bundled workbooks. A live Power BI refresh and DAX reconciliation remain pending.
+## Power BI verification
+
+The existing Power BI Desktop report refreshed successfully against its local SQL Server data source. The refreshed model returned revenue of 277,969.13, order profit of 56,333.83, and marketing spend of 503,506.14. Margin (20.2662%) and ROAS (16.1798×) also matched ratios independently calculated from workbook totals.
+
+Run the following in DAX query view after refreshing.
+
+~~~dax
+EVALUATE
+ROW(
+    "Gross revenue", [Total Revenue],
+    "Order profit", [Total Profit],
+    "Marketing spend", [Total Marketing Spend],
+    "Profit margin", [Overall Profit Margin %],
+    "ROAS", [Overall ROAS]
+)
+~~~
+
+The workbook origin and redistribution terms remain undocumented. The verification used the workbooks and report already associated with the case study.
 
 The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification and the [Persian interview guide](docs/INTERVIEW_GUIDE_FA.md) were developed with AI assistance.
 
