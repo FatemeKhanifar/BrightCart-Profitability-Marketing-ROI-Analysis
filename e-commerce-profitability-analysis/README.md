@@ -102,7 +102,7 @@ ROW(
 )
 ~~~
 
-The workbook origin and redistribution terms remain undocumented. The verification used the workbooks and report already associated with the case study.
+Each workbook matches the earlier project CSV field for field. The upstream publisher and redistribution terms remain unverified. See [data provenance and marketing attribution](docs/DATA_PROVENANCE.md) for fingerprints, evidence, and interpretation limits.
 
 The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification and the [Persian interview guide](docs/INTERVIEW_GUIDE_FA.md) were developed with AI assistance.
 
