@@ -16,7 +16,6 @@ This portfolio case study asks three questions about an e-commerce business:
 |---|---|---|---|
 | `orders.xlsx` | 2,000 | 1 row per order | order date, channel, category, revenue, costs, fees, returns, profit |
 | `marketing_spend.xlsx` | 144 | 1 row per platform per month | spend, impressions, clicks, conversions, revenue attributed |
-| `products.xlsx` | 207 SKUs | 1 row per product | category, sub-category, unit cost, selling price — **not used**: no `product_id` key links it to `orders.xlsx`, so it can't be joined into the model |
 
 ## Data Model
 
@@ -64,7 +63,7 @@ Overall ROAS = DIVIDE(SUM(vw_marketing_roi[revenue_attributed]), SUM(vw_marketin
 
 - **Marketing spend could not be reconciled to order-level profit.** `marketing_spend.xlsx` reports platform spend of 503,506.14 compared with gross order revenue of 277,969.13 in the bundled workbooks. A shared order-to-marketing attribution key is absent. This means marketing cost is analyzed on its own (platform-to-platform ROAS/CPC/CPA comparisons) rather than blended into the per-order profit figure — treating the two as directly reconcilable would have produced a misleading blended number.
 - **Partial-month data at both ends of the date range:** January 2024 has only 2 orders, and January 2026 has only 3 orders with no matching marketing spend row — both look like the dataset simply starts/cuts off mid-month. These months are included as-is; be cautious reading too much into single-month spikes at either edge of the monthly trend chart.
-- **`products.xlsx` is unused** — no shared key with `orders.xlsx`, so product/SKU-level detail isn't reflected in this model.
+- Product-level joins require a shared product identifier in the orders.
 - **`region` and `payment_method`** (present in the raw `orders.xlsx`) were not carried into the star schema — out of scope for the current set of views.
 
 ## Reproduce the report
@@ -104,9 +103,10 @@ ROW(
 
 The workbook origin and redistribution terms remain undocumented. The verification used the workbooks and report already associated with the case study.
 
-The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification and the [Persian interview guide](docs/INTERVIEW_GUIDE_FA.md) were developed with AI assistance.
+The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification was developed with AI assistance.
 
 ## Tools
 
 SQL Server / SSMS · T-SQL · Power BI Desktop · DAX
 
+See the [current data provenance notes](https://github.com/FatemeKhanifar/BrightCart-Profitability-Marketing-ROI-Analysis/blob/main/e-commerce-profitability-analysis/docs/DATA_PROVENANCE.md).
