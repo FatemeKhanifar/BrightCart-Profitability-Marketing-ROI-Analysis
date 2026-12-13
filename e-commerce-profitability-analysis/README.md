@@ -6,7 +6,7 @@ An end-to-end analytics project that reports order profitability by product cate
 
 This portfolio case study asks three questions about an e-commerce business:
 
-- Which product categories and sales channels are actually profitable, once real costs are factored in?
+- Which product categories and sales channels are profitable after the costs recorded in the orders?
 - How efficient is marketing spend, by platform (ROAS, CPC, CPA)?
 - How does monthly profit trend against monthly marketing investment?
 
@@ -16,7 +16,8 @@ This portfolio case study asks three questions about an e-commerce business:
 |---|---|---|---|
 | `orders.xlsx` | 2,000 | 1 row per order | order date, channel, category, revenue, costs, fees, returns, profit |
 | `marketing_spend.xlsx` | 144 | 1 row per platform per month | spend, impressions, clicks, conversions, revenue attributed |
-| `products.xlsx` | 207 SKUs | 1 row per product | category, sub-category, unit cost, selling price — **not used**: no `product_id` key links it to `orders.xlsx`, so it can't be joined into the model |
+
+The workbooks match earlier local copies. The upstream publisher and redistribution terms remain unverified. See [data provenance](docs/DATA_PROVENANCE.md) for fingerprints and the attribution limits.
 
 ## Data Model
 
@@ -64,7 +65,7 @@ Overall ROAS = DIVIDE(SUM(vw_marketing_roi[revenue_attributed]), SUM(vw_marketin
 
 - **Marketing spend could not be reconciled to order-level profit.** `marketing_spend.xlsx` reports platform spend of 503,506.14 compared with gross order revenue of 277,969.13 in the bundled workbooks. A shared order-to-marketing attribution key is absent. This means marketing cost is analyzed on its own (platform-to-platform ROAS/CPC/CPA comparisons) rather than blended into the per-order profit figure — treating the two as directly reconcilable would have produced a misleading blended number.
 - **Partial-month data at both ends of the date range:** January 2024 has only 2 orders, and January 2026 has only 3 orders with no matching marketing spend row — both look like the dataset simply starts/cuts off mid-month. These months are included as-is; be cautious reading too much into single-month spikes at either edge of the monthly trend chart.
-- **`products.xlsx` is unused** — no shared key with `orders.xlsx`, so product/SKU-level detail isn't reflected in this model.
+- **Product/SKU detail is unavailable.** Orders have no `product_id`, so the analysis uses the recorded categories.
 - **`region` and `payment_method`** (present in the raw `orders.xlsx`) were not carried into the star schema — out of scope for the current set of views.
 
 ## Reproduce the report
@@ -110,11 +111,8 @@ ROW(
 )
 ~~~
 
-Each workbook matches the earlier project CSV field for field. The upstream publisher and redistribution terms remain unverified. See [data provenance and marketing attribution](docs/DATA_PROVENANCE.md) for fingerprints, evidence, and interpretation limits.
-
-The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification and the [Persian interview guide](docs/INTERVIEW_GUIDE_FA.md) were developed with AI assistance.
+The case-study framing follows the [Analyst Builder project catalog](https://analystbuilder.com/projects). SQL verification was developed with AI assistance.
 
 ## Tools
 
 SQL Server / SSMS · T-SQL · Power BI Desktop · DAX
-
